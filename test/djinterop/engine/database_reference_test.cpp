@@ -107,6 +107,7 @@ const std::vector<std::string> ref_script_dirs{
     "/ref/engine/desktop/desktop-5.0.0",
     "/ref/engine/sc5000/firmware-5.0.0",
     "/ref/engine/sc5000/firmware-5.0.1",
+    "/ref/engine/prime-go-plus/firmware-5.4.0",
 };
 }  // anonymous namespace
 
@@ -134,5 +135,27 @@ BOOST_DATA_TEST_CASE(
 
         // Assert
         BOOST_CHECK_EQUAL(db.directory(), tmp_loc.temp_dir);
+    }
+}
+
+BOOST_TEST_DECORATOR(*utf::description(
+    "create_database_from_scripts() detects schema 3.0.3 for Engine DJ 5.4.0"))
+BOOST_AUTO_TEST_CASE(
+    create_database_from_scripts__engine_5_4_0__detects_schema_3_0_3)
+{
+    // Note separate scope to ensure no locks are held on the temporary dir.
+    temporary_directory tmp_loc;
+
+    {
+        // Arrange
+        auto script_path = std::string{STRINGIFY(TESTDATA_DIR) "/"} +
+                           "/ref/engine/prime-go-plus/firmware-5.4.0";
+
+        // Act
+        auto db =
+            e::create_database_from_scripts(tmp_loc.temp_dir, script_path);
+
+        // Assert
+        BOOST_CHECK_EQUAL(db.version_name(), "3.0.3");
     }
 }
